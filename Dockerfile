@@ -50,6 +50,8 @@ RUN "$JAVA_HOME/bin/jlink" \
 # Now the final application image
 FROM alpine:3.24
 
+RUN apk upgrade --no-cache
+
 # Set for additional arguments passed to the java run command, no default
 ARG JAVA_OPTS
 ENV JAVA_OPTS=$JAVA_OPTS
