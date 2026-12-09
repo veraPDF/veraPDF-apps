@@ -26,6 +26,7 @@ package org.verapdf.cli.commands;
 import org.junit.Test;
 import org.verapdf.apps.Applications;
 import org.verapdf.cli.FormatterHelper;
+import org.verapdf.pdfa.validation.validators.BaseValidator;
 import org.verapdf.processor.TaskType;
 
 import com.beust.jcommander.JCommander;
@@ -359,6 +360,30 @@ public class VeraCliArgParserTest {
         config = parser.appConfig(Applications.defaultConfig());
         assertFalse(parser.isValidationOff());
         assertTrue(config.getProcessType().getTasks().contains(TaskType.VALIDATE));
+    }
+
+    @Test
+    public final void testMaxJobFailuresDisplayed() {
+        VeraCliArgParser parser = new VeraCliArgParser();
+        assertEquals(BaseValidator.DEFAULT_MAX_NUMBER_OF_DISPLAYED_JOB_FAILURES, parser.maxJobFailuresDisplayed());
+
+        JCommander jCommander = initialiseJCommander(parser);
+        jCommander.parse("--maxjobfailuresdisplayed", "42");
+        parser.checkParametersCompatibility();
+
+        assertEquals(42, parser.maxJobFailuresDisplayed());
+        assertEquals(42, parser.validatorConfig().getMaxJobFailuresDisplayed());
+    }
+
+    @Test
+    public final void testMaxJobFailuresDisplayedUnlimited() {
+        VeraCliArgParser parser = new VeraCliArgParser();
+        JCommander jCommander = initialiseJCommander(parser);
+        jCommander.parse("--maxjobfailuresdisplayed", "-1");
+        parser.checkParametersCompatibility();
+
+        assertEquals(-1, parser.maxJobFailuresDisplayed());
+        assertEquals(-1, parser.validatorConfig().getMaxJobFailuresDisplayed());
     }
 
     static final JCommander initialiseJCommander(final VeraCliArgParser parser) {

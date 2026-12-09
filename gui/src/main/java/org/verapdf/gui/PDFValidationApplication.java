@@ -197,6 +197,7 @@ public class PDFValidationApplication extends JFrame {
 							PDFValidationApplication.this.settingsPanel.isLogsEnabled(),
 							PDFValidationApplication.this.settingsPanel.getLoggingLevel(),
 							PDFValidationApplication.this.settingsPanel.getFailedChecksDisplayNumber(),
+							PDFValidationApplication.this.settingsPanel.getJobFailuresDisplayNumber(),
 							PDFValidationApplication.this.settingsPanel.showErrorMessages(),
 							null, false, false);
 					try {
