@@ -120,6 +120,7 @@ public final class GUIConstants {
 	public static final String DISPLAY_PASSED_RULES = "Include passed rules:";
 	public static final String PLUGINS_ENABLED_TEXT = "Use plugins when extracting features:";
 	public static final String MAX_NUMBER_FAILED_DISPLAYED_CHECKS = "Display failed checks for rule: ";
+	public static final String MAX_NUMBER_FAILED_DISPLAYED_JOBS = "Display failed checks per job: ";
 	public static final String MAX_NUMBER_FAILED_CHECKS = "Halt validation after failed checks:";
 	public static final String FEATURES_GENERATED_CORRECT = "Features report generated.";
 	public static final String MAX_FAILED_CHECKS_SETTING_TIP = "1 to 999999 or empty for unlimited";
