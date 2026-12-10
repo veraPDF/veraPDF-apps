@@ -190,7 +190,7 @@ public final class Applications {
 		if (appHome != null) {
 			File user = new File(appHome);
 			File f = new File(user, DEFAULT_CONFIG_ROOT_NAME);
-			if (f.exists() || f.mkdir()) {
+			if (f.mkdir() || f.isDirectory()) {
 				return f;
 			}
 		}
