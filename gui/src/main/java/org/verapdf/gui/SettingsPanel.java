@@ -75,6 +75,7 @@ class SettingsPanel extends JPanel {
 	JDialog dialog;
 	private final JTextField numberOfFailed;
 	private final JTextField numberOfFailedDisplay;
+	private final JTextField numberOfJobFailuresDisplay;
 	private final JCheckBox hidePassedRules;
 	private final JCheckBox logs;
 	private final JCheckBox showErrorMessages;
@@ -94,7 +95,7 @@ class SettingsPanel extends JPanel {
 		setLayout(new BorderLayout());
 
 		JPanel panel = new JPanel();
-		panel.setLayout(new GridLayout(7, 2));
+		panel.setLayout(new GridLayout(8, 2));
 
 		panel.add(new JLabel(GUIConstants.DISPLAY_PASSED_RULES));
 		this.hidePassedRules = new JCheckBox();
@@ -130,6 +131,17 @@ class SettingsPanel extends JPanel {
 		this.numberOfFailedDisplay.setBounds(0, 0, 65, 28);
 		panel2.add(this.numberOfFailedDisplay);
 		panel.add(panel2);
+
+		panel.add(new JLabel(GUIConstants.MAX_NUMBER_FAILED_DISPLAYED_JOBS));
+		this.numberOfJobFailuresDisplay = new JTextField();
+		this.numberOfJobFailuresDisplay.setTransferHandler(null);
+		this.numberOfJobFailuresDisplay.addKeyListener(getKeyAdapter(this.numberOfJobFailuresDisplay, false));
+		this.numberOfJobFailuresDisplay.setToolTipText(GUIConstants.MAX_FAILED_CHECKS_DISP_SETTING_TIP);
+		JPanel panel3 = new JPanel();
+		panel3.setLayout(null);
+		this.numberOfJobFailuresDisplay.setBounds(0, 0, 65, 28);
+		panel3.add(this.numberOfJobFailuresDisplay);
+		panel.add(panel3);
 
 //		panel.add(new JLabel(GUIConstants.FIX_METADATA_PREFIX_LABEL_TEXT));
 		this.fixMetadataPrefix = new JTextField(GUIConstants.SETTINGS_DIALOG_MAX_CHARS_TEXTFIELD);
@@ -291,6 +303,13 @@ class SettingsPanel extends JPanel {
 			this.numberOfFailedDisplay.setText(String.valueOf(numbOfFailDisp));
 		}
 
+		int numbOfJobFailDisp = validatorConfig.getMaxJobFailuresDisplayed();
+		if (numbOfJobFailDisp == -1) {
+			this.numberOfJobFailuresDisplay.setText("");
+		} else {
+			this.numberOfJobFailuresDisplay.setText(String.valueOf(numbOfJobFailDisp));
+		}
+
 		String defaultLevel = LOGGING_LEVELS_MAP.keySet()
 				.stream()
 				.filter(l -> l.startsWith(validatorConfig.getLoggingLevel().toString()))
@@ -393,6 +412,11 @@ class SettingsPanel extends JPanel {
 
 	int getFailedChecksDisplayNumber() {
 		String str = this.numberOfFailedDisplay.getText();
+		return !str.isEmpty() ? Integer.parseInt(str) : -1;
+	}
+
+	int getJobFailuresDisplayNumber() {
+		String str = this.numberOfJobFailuresDisplay.getText();
 		return !str.isEmpty() ? Integer.parseInt(str) : -1;
 	}
 
