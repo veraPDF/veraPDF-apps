@@ -118,12 +118,14 @@ public class ConfigManagerTests {
 		ConfigManager newManager = Applications.createTmpConfigManager();
 		assertNotSame(defaultConfig, newManager.getValidatorConfig());
 		assertEquals(defaultConfig, newManager.getValidatorConfig());
+		int maxJobFailuresDisplayed = defaultConfig.getMaxJobFailuresDisplayed() + 20;
 		ValidatorConfig newConfig = ValidatorFactory.createConfig(PDFAFlavour.PDFA_1_A, PDFAFlavour.PDFA_1_B,
 				!defaultConfig.isRecordPasses(), defaultConfig.getMaxFails() + 20, false, false,
-				Level.WARNING, BaseValidator.DEFAULT_MAX_NUMBER_OF_DISPLAYED_FAILED_CHECKS, false, 
-				null, false, false, EnumSet.noneOf(ExtensionObjectType.class));
+				Level.WARNING, BaseValidator.DEFAULT_MAX_NUMBER_OF_DISPLAYED_FAILED_CHECKS,
+				maxJobFailuresDisplayed, false, null, false, false, EnumSet.noneOf(ExtensionObjectType.class));
 		newManager.updateValidatorConfig(newConfig);
 		assertNotEquals(defaultConfig, newManager.getValidatorConfig());
+		assertEquals(maxJobFailuresDisplayed, newManager.getValidatorConfig().getMaxJobFailuresDisplayed());
 	}
 
 	/**

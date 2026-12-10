@@ -98,6 +98,7 @@ public class VeraCliArgParser {
 	public static final String DEBUG_FLAG = FLAG_SEP + 'd'; //$NON-NLS-1$
 	public static final String DEBUG = OPTION_SEP + "debug"; //$NON-NLS-1$
 	public static final String MAX_FAILURES_DISPLAYED = OPTION_SEP + "maxfailuresdisplayed"; //$NON-NLS-1$
+	public static final String MAX_JOB_FAILURES_DISPLAYED = OPTION_SEP + "maxjobfailuresdisplayed"; //$NON-NLS-1$
 	public static final String MAX_FAILURES = OPTION_SEP + "maxfailures"; //$NON-NLS-1$
 	public static final String FIX_METADATA = OPTION_SEP + "fixmetadata"; //$NON-NLS-1$
 	public static final String FIX_METADATA_PREFIX = OPTION_SEP + "prefix"; //$NON-NLS-1$
@@ -168,6 +169,10 @@ public class VeraCliArgParser {
 	@Parameter(names = {
 			MAX_FAILURES_DISPLAYED }, description = "Sets maximum amount of deviations displayed for each rule. -1 for unlimited number of deviations.")
 	private int maxFailuresDisplayed = BaseValidator.DEFAULT_MAX_NUMBER_OF_DISPLAYED_FAILED_CHECKS;
+
+	@Parameter(names = {
+			MAX_JOB_FAILURES_DISPLAYED }, description = "Sets maximum amount of failed checks displayed in the report. -1 for unlimited number of failed checks.")
+	private int maxJobFailuresDisplayed = BaseValidator.DEFAULT_MAX_NUMBER_OF_DISPLAYED_JOB_FAILURES;
 
 	@Parameter(names = { MAX_FAILURES }, description = "Sets maximum amount of deviations.")
 	private int maxFailures = ValidatorFactory.defaultConfig().getMaxFails();
@@ -256,6 +261,13 @@ public class VeraCliArgParser {
 	 */
 	public int maxFailuresDisplayed() {
 		return this.maxFailuresDisplayed;
+	}
+
+	/**
+	 * @return maximum amount of failed checks displayed in the report
+	 */
+	public int maxJobFailuresDisplayed() {
+		return this.maxJobFailuresDisplayed;
 	}
 
 	/**
@@ -477,6 +489,7 @@ public class VeraCliArgParser {
 	 	this.logLevel = getLoggerLevel(validatorConfig.getLoggingLevel());
 	 	this.maxFailures = validatorConfig.getMaxFails();
 	 	this.maxFailuresDisplayed = validatorConfig.getMaxNumberOfDisplayedFailedChecks();
+		this.maxJobFailuresDisplayed = validatorConfig.getMaxJobFailuresDisplayed();
 	 	this.disableErrorMessages = !validatorConfig.showErrorMessages();
 	 	this.extensions = new LinkedList<>(validatorConfig.getEnabledExtensions());
 
@@ -596,8 +609,8 @@ public class VeraCliArgParser {
 
 	public ValidatorConfig validatorConfig() {
 		return ValidatorFactory.createConfig(this.flavour, this.defaultFlavour, this.logPassed(), this.maxFailures,
-				this.debug, this.addLogs(), getLoggerLevel(), this.maxFailuresDisplayed, !isDisableErrorMessages(),
-				                             this.getPassword(), this.getShowProgress(), this.nonPdfExt(), this.extensions());
+				this.debug, this.addLogs(), getLoggerLevel(), this.maxFailuresDisplayed, this.maxJobFailuresDisplayed,
+				!isDisableErrorMessages(), this.getPassword(), this.getShowProgress(), this.nonPdfExt(), this.extensions());
 	}
 
 	public FeatureExtractorConfig featureExtractorConfig() {
@@ -699,6 +712,8 @@ public class VeraCliArgParser {
 		veraPDFParameters.add(String.valueOf(cliArgParser.maxFailures()));
 		veraPDFParameters.add(MAX_FAILURES_DISPLAYED);
 		veraPDFParameters.add(String.valueOf(cliArgParser.maxFailuresDisplayed()));
+		veraPDFParameters.add(MAX_JOB_FAILURES_DISPLAYED);
+		veraPDFParameters.add(String.valueOf(cliArgParser.maxJobFailuresDisplayed()));
 		if (cliArgParser.isValidationOff()) {
 			veraPDFParameters.add(VALID_OFF);
 		}
@@ -749,6 +764,10 @@ public class VeraCliArgParser {
 		if (this.maxFailuresDisplayed < -1 || this.maxFailuresDisplayed == 0) {
 			LOGGER.log(Level.WARNING, "Argument " + maxFailuresDisplayed + " of option maxfailuresdisplayed is not supported and changed to 1");
 			this.maxFailuresDisplayed = 1;
+		}
+		if (this.maxJobFailuresDisplayed < -1 || this.maxJobFailuresDisplayed == 0) {
+			LOGGER.log(Level.WARNING, "Argument " + maxJobFailuresDisplayed + " of option maxjobfailuresdisplayed is not supported and changed to 1");
+			this.maxJobFailuresDisplayed = 1;
 		}
 		if (getPdfPaths().size() > 1 && this.password != null) {
 			LOGGER.log(Level.WARNING, "Password handling for encrypted files is not supported for batch processing.");
