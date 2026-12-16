@@ -834,20 +834,20 @@ class CheckerPanel extends JPanel {
 			String message = GUIConstants.ERROR_NO_VALIDATION;
 			DialogUtils.errorDialog(CheckerPanel.this, message, logger, new IllegalArgumentException(message));
 		} else {
-			chooser.setSelectedFile(new File(extension.toLowerCase() + "Report." + extension.toLowerCase())); //$NON-NLS-1$
+			chooser.setSelectedFile(new File(extension.toLowerCase(Locale.ROOT) + "Report." + extension.toLowerCase(Locale.ROOT))); //$NON-NLS-1$
 			int resultChoose = chooser.showSaveDialog(CheckerPanel.this);
 			if (resultChoose == JFileChooser.APPROVE_OPTION) {
 				File temp = chooser.getSelectedFile();
 
-				if (!(temp.getName().toLowerCase().endsWith(GUIConstants.DOT + extension.toLowerCase()))) {
-					temp = new File(temp.getPath() + GUIConstants.DOT + extension.toLowerCase());
+				if (!(temp.getName().toLowerCase(Locale.ROOT).endsWith(GUIConstants.DOT + extension.toLowerCase(Locale.ROOT)))) {
+					temp = new File(temp.getPath() + GUIConstants.DOT + extension.toLowerCase(Locale.ROOT));
 				}
 
 				try {
 					try {
 						Files.copy(report.toPath(), temp.toPath());
 					} catch (FileAlreadyExistsException excep) {
-						String message = String.format(GUIConstants.WARN_FILE_EXISTS, extension.toUpperCase());
+						String message = String.format(GUIConstants.WARN_FILE_EXISTS, extension.toUpperCase(Locale.ROOT));
 						logger.log(Level.FINE, message);
 						int resultOption = JOptionPane.showConfirmDialog(CheckerPanel.this,
 								message, GUIConstants.TITLE_OVERWRITE, JOptionPane.YES_NO_OPTION);
@@ -856,7 +856,7 @@ class CheckerPanel extends JPanel {
 						}
 					}
 				} catch (IOException excep) {
-					String message = String.format(GUIConstants.IOEXCEP_SAVING_REPORT, extension.toUpperCase());
+					String message = String.format(GUIConstants.IOEXCEP_SAVING_REPORT, extension.toUpperCase(Locale.ROOT));
 					DialogUtils.errorDialog(CheckerPanel.this, message, logger, excep);
 				}
 			}
