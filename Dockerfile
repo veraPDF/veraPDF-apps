@@ -48,7 +48,7 @@ RUN "$JAVA_HOME/bin/jlink" \
          --output /javaruntime
 
 # Now the final application image
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk upgrade --no-cache
 
