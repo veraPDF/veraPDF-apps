@@ -718,12 +718,19 @@ public class VeraCliArgParser {
 		return veraPDFParameters;
 	}
 
-	public void checkUnknownOptions() {
-		for (String pdfPath : getPdfPaths()) {
+	public void checkUnknownOptions(String[] args) {
+		int endOfOptionsIndex = Arrays.asList(args).indexOf("--");
+		int pathCountToCheck = getPdfPaths().size();
+		if (endOfOptionsIndex >= 0) {
+			pathCountToCheck -= args.length - endOfOptionsIndex - 1;
+		}
+		for (int i = 0; i < pathCountToCheck; i++) {
+			String pdfPath = getPdfPaths().get(i);
+			File input = new File(pdfPath);
 			boolean isPdfOrZip = FileUtils.hasExtNoCase(pdfPath, AppsConstants.PDF)
 					|| FileUtils.hasExtNoCase(pdfPath, AppsConstants.ZIP);
-			boolean isExistingNonPdfInput = this.nonPdfExt && new File(pdfPath).exists();
-			if (pdfPath.startsWith(FLAG_SEP) && !isPdfOrZip && !isExistingNonPdfInput) {
+			boolean isAcceptedInput = input.isDirectory() || (this.nonPdfExt && input.exists());
+			if (pdfPath.startsWith(FLAG_SEP) && !isPdfOrZip && !isAcceptedInput) {
 				throw new ParameterException("Unknown option: " + pdfPath);
 			}
 		}

@@ -89,11 +89,12 @@ public class VeraCliGetPathsTest {
         for (String option : new String[] { "-format", "--xformat" }) {
             VeraCliArgParser parser = new VeraCliArgParser();
             JCommander jCommander = VeraCliArgParserTest.initialiseJCommander(parser);
-            jCommander.parse(option, "text", "test.pdf");
+            String[] args = new String[] { option, "text", "test.pdf" };
+            jCommander.parse(args);
 
             assertEquals(option, parser.getPdfPaths().get(0));
             try {
-                parser.checkUnknownOptions();
+                parser.checkUnknownOptions(args);
                 fail("Expected unknown option to be rejected: " + option);
             } catch (ParameterException e) {
                 assertEquals("Unknown option: " + option, e.getMessage());
@@ -105,9 +106,36 @@ public class VeraCliGetPathsTest {
     public final void testDashPrefixedPdfAndZipPathsAreAllowed() {
         VeraCliArgParser parser = new VeraCliArgParser();
         JCommander jCommander = VeraCliArgParserTest.initialiseJCommander(parser);
-        jCommander.parse("-input.pdf", "--archive.zip");
+        String[] args = new String[] { "-input.pdf", "--archive.zip" };
+        jCommander.parse(args);
 
-        parser.checkUnknownOptions();
+        parser.checkUnknownOptions(args);
+        assertEquals(2, parser.getPdfPaths().size());
+    }
+
+    @Test
+    public final void testUnknownOptionBeforeEndOfOptionsIsRejected() {
+        VeraCliArgParser parser = new VeraCliArgParser();
+        JCommander jCommander = VeraCliArgParserTest.initialiseJCommander(parser);
+        String[] args = new String[] { "--nonpdfext", "-unknown", "--", "test.pdf" };
+        jCommander.parse(args);
+
+        try {
+            parser.checkUnknownOptions(args);
+            fail("Expected unknown option before -- to be rejected");
+        } catch (ParameterException e) {
+            assertEquals("Unknown option: -unknown", e.getMessage());
+        }
+    }
+
+    @Test
+    public final void testOperandsAfterEndOfOptionsAreNotCheckedAsOptions() {
+        VeraCliArgParser parser = new VeraCliArgParser();
+        JCommander jCommander = VeraCliArgParserTest.initialiseJCommander(parser);
+        String[] args = new String[] { "--nonpdfext", "--", "good.pdf", "-missing" };
+        jCommander.parse(args);
+
+        parser.checkUnknownOptions(args);
         assertEquals(2, parser.getPdfPaths().size());
     }
 

@@ -26,31 +26,68 @@ import org.verapdf.apps.GreenfieldCliWrapper;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class VeraPdfCliTest {
 
 	@Test
 	public void testUnknownOptionExitsWithBadParams() throws Exception {
+		CliResult result = runCli("--xformat", "text", "test.pdf");
+		assertEquals(CliConstants.ExitCodes.BAD_PARAMS.value, result.exitCode);
+		assertTrue(result.output, result.output.contains("Unknown option: --xformat"));
+	}
+
+	@Test
+	public void testDashPrefixedDirectoryIsAcceptedForRecursiveProcessing() throws Exception {
+		File reportsDirectory = new File("-reports-" + System.nanoTime());
+		File pdf = new File(reportsDirectory, "report.pdf");
+		assertTrue(reportsDirectory.mkdir());
+
+		try {
+			Files.copy(new File(getClass().getResource("/veraPDFtest-pass-a.pdf").toURI()).toPath(), pdf.toPath());
+			CliResult result = runCli("--off", "--recurse", reportsDirectory.getName());
+			assertEquals(CliConstants.ExitCodes.VALID.value, result.exitCode);
+		} finally {
+			Files.deleteIfExists(pdf.toPath());
+			Files.deleteIfExists(reportsDirectory.toPath());
+		}
+	}
+
+	@Test
+	public void testEndOfOptionsAllowsDashPrefixedMissingFileOperand() throws Exception {
+		String missingPath = "-missing";
+		assertFalse(new File(missingPath).exists());
+		String pdfPath = new File(getClass().getResource("/veraPDFtest-pass-a.pdf").toURI()).getAbsolutePath();
+
+		CliResult result = runCli("--off", "--nonpdfext", "--", pdfPath, missingPath);
+		assertEquals(CliConstants.ExitCodes.IO_EXCEPTION.value, result.exitCode);
+		assertTrue(result.output, result.output.contains("doesn't exist."));
+	}
+
+	private static CliResult runCli(String... args) throws Exception {
 		File javaBin = new File(new File(System.getProperty("java.home"), "bin"),
 				File.separatorChar == '\\' ? "java.exe" : "java");
 		String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-		File output = File.createTempFile("verapdf-cli-unknown-option", ".log");
+		File output = File.createTempFile("verapdf-cli-test", ".log");
 		Process process = null;
 		try {
-			process = new ProcessBuilder(javaBin.getAbsolutePath(), "-cp", classpath,
-					GreenfieldCliWrapper.class.getName(), "--xformat", "text", "test.pdf")
+			List<String> command = new ArrayList<>(Arrays.asList(javaBin.getAbsolutePath(), "-cp", classpath,
+					GreenfieldCliWrapper.class.getName()));
+			command.addAll(Arrays.asList(args));
+			process = new ProcessBuilder(command)
 					.redirectErrorStream(true)
 					.redirectOutput(output)
 					.start();
-			assertTrue("veraPDF CLI did not exit", process.waitFor(30, TimeUnit.SECONDS));
-			assertEquals(CliConstants.ExitCodes.BAD_PARAMS.value, process.exitValue());
-
+			assertTrue("veraPDF CLI did not exit for " + Arrays.toString(args), process.waitFor(30, TimeUnit.SECONDS));
 			String cliOutput = new String(Files.readAllBytes(output.toPath()), StandardCharsets.UTF_8);
-			assertTrue(cliOutput, cliOutput.contains("Unknown option: --xformat"));
+			return new CliResult(process.exitValue(), cliOutput);
 		} finally {
 			if (process != null && process.isAlive()) {
 				process.destroyForcibly();
@@ -58,6 +95,16 @@ public class VeraPdfCliTest {
 			if (!output.delete()) {
 				output.deleteOnExit();
 			}
+		}
+	}
+
+	private static final class CliResult {
+		private final int exitCode;
+		private final String output;
+
+		private CliResult(int exitCode, String output) {
+			this.exitCode = exitCode;
+			this.output = output;
 		}
 	}
 }

@@ -89,7 +89,7 @@ public final class VeraPdfCli {
 
 		try {
 			jCommander.parse(args);
-			cliArgParser.checkUnknownOptions();
+			cliArgParser.checkUnknownOptions(args);
 		} catch (ParameterException e) {
 			System.err.println(e.getMessage());
 			displayHelpAndExit(cliArgParser, jCommander, ExitCodes.BAD_PARAMS);
