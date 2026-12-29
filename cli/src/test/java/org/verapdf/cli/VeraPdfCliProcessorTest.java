@@ -26,22 +26,29 @@ package org.verapdf.cli;
 import com.beust.jcommander.JCommander;
 import org.junit.Test;
 import org.verapdf.apps.Applications;
+import org.verapdf.cli.CliConstants.ExitCodes;
 import org.verapdf.cli.commands.VeraCliArgParser;
 import org.verapdf.core.VeraPDFException;
 import org.verapdf.features.FeatureFactory;
 import org.verapdf.features.FeatureObjectType;
+import org.verapdf.gf.foundry.VeraGreenfieldFoundryProvider;
 import org.verapdf.pdfa.flavours.PDFAFlavour;
 import org.verapdf.pdfa.validation.profiles.ProfileDirectory;
 import org.verapdf.pdfa.validation.profiles.Profiles;
 import org.verapdf.pdfa.validation.profiles.ValidationProfile;
 import org.verapdf.processor.FormatOption;
 import org.verapdf.processor.TaskType;
+import org.verapdf.processor.app.ConfigManager;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
-import org.verapdf.processor.app.ConfigManager;
 
 import static org.junit.Assert.*;
 
@@ -258,6 +265,44 @@ public class VeraPdfCliProcessorTest {
 			}
 			parser = new VeraCliArgParser();
 			jCommander = initialiseJCommander(parser);
+		}
+	}
+
+	@Test
+	public final void testMissingFilesSetNonzeroExitCode() {
+		assertEquals(ExitCodes.IO_EXCEPTION, ExitCodes.withMissingFiles(ExitCodes.VALID, false));
+		assertEquals(ExitCodes.INVALID, ExitCodes.withMissingFiles(ExitCodes.INVALID, false));
+		assertEquals(ExitCodes.VALID, ExitCodes.withMissingFiles(ExitCodes.VALID, true));
+	}
+
+	@Test
+	public final void testMissingInputFileReturnsNonzeroExitCode() throws Exception {
+		VeraGreenfieldFoundryProvider.initialise();
+		File validPdf = new File(getClass().getResource("/veraPDFtest-pass-a.pdf").toURI());
+		File missingDirectory = Files.createTempDirectory("verapdf-missing-input").toFile();
+		File missingPdf = new File(missingDirectory, "missing.pdf");
+
+		VeraCliArgParser parser = new VeraCliArgParser();
+		JCommander jCommander = initialiseJCommander(parser);
+		jCommander.parse("--off");
+		ConfigManager manager = Applications.createConfigManager(Files.createTempDirectory("").toFile());
+
+		PrintStream originalOut = System.out;
+		PrintStream testOut = new PrintStream(new ByteArrayOutputStream());
+		try {
+			System.setOut(testOut);
+			try (VeraPdfCliProcessor processor = VeraPdfCliProcessor.createProcessorFromArgs(parser, manager)) {
+				assertEquals(ExitCodes.VALID,
+						processor.processPaths(Collections.singletonList(validPdf.getAbsolutePath()), false));
+				assertEquals(ExitCodes.IO_EXCEPTION, processor.processPaths(
+						Arrays.asList(validPdf.getAbsolutePath(), missingPdf.getAbsolutePath()), false));
+			}
+		} finally {
+			System.setOut(originalOut);
+			testOut.close();
+			if (!missingDirectory.delete()) {
+				missingDirectory.deleteOnExit();
+			}
 		}
 	}
 

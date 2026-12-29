@@ -718,6 +718,17 @@ public class VeraCliArgParser {
 		return veraPDFParameters;
 	}
 
+	public void checkUnknownOptions() {
+		for (String pdfPath : getPdfPaths()) {
+			boolean isPdfOrZip = FileUtils.hasExtNoCase(pdfPath, AppsConstants.PDF)
+					|| FileUtils.hasExtNoCase(pdfPath, AppsConstants.ZIP);
+			boolean isExistingNonPdfInput = this.nonPdfExt && new File(pdfPath).exists();
+			if (pdfPath.startsWith(FLAG_SEP) && !isPdfOrZip && !isExistingNonPdfInput) {
+				throw new ParameterException("Unknown option: " + pdfPath);
+			}
+		}
+	}
+
 	public void checkParametersCompatibility() {
 		if (this.format != FormatOption.MRR && this.format != FormatOption.XML && this.policyFile != null
 		    && !this.policyFile.getAbsolutePath().isEmpty()) {
