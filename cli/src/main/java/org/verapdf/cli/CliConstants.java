@@ -104,6 +104,10 @@ public final class CliConstants {
 			}
 			return null;
 		}
+
+		public static ExitCodes withMissingFiles(ExitCodes processingStatus, boolean allFilesExist) {
+			return processingStatus == VALID && !allFilesExist ? IO_EXCEPTION : processingStatus;
+		}
 	}
 
 	public static final String NAME_STDIN = "STDIN";

@@ -133,6 +133,7 @@ final class VeraPdfCliProcessor implements Closeable {
 		for (String path : paths) {
 			toFilter.add(new File(path));
 		}
+		boolean allPathsExist = ApplicationUtils.doAllFilesExist(toFilter);
 		List<File> toProcess = ApplicationUtils.filterPdfFiles(toFilter, this.isRecursive, nonPdfExt);
 		if (toProcess.isEmpty()) {
 			logger.log(Level.SEVERE, "There are no files to process.");
@@ -144,7 +145,8 @@ final class VeraPdfCliProcessor implements Closeable {
 					ProcessorFactory.getHandler(this.appConfig.getFormat(), this.appConfig.isVerbose(), reportStream,
 							this.processorConfig.getValidatorConfig().isRecordPasses(), this.appConfig.getWikiPath()));
 			reportStream.flush();
-			return exitStatusFromSummary(summary);
+			ExitCodes exitCode = exitStatusFromSummary(summary);
+			return ExitCodes.withMissingFiles(exitCode, allPathsExist);
 		} catch (VeraPDFException excep) {
 			String message = CliConstants.EXCEP_VERA_BATCH;
 			System.err.println(message);

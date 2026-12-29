@@ -64,6 +64,7 @@ public class MultiThreadProcessor {
 	private final String wikiPath;
 
 	private ExitCodes currentExitCode = ExitCodes.VALID;
+	private boolean allFilesExist;
 	private CountDownLatch latch;
 
 	private MultiThreadProcessor(VeraCliArgParser cliArgParser) {
@@ -100,7 +101,11 @@ public class MultiThreadProcessor {
 		if (processor.currentExitCode != ExitCodes.VALID) {
 			return processor.currentExitCode;
 		}
-		return processor.startProcesses(cliArgParser.getNumberOfProcesses());
+		if (processor.filesToProcess.isEmpty()) {
+			return ExitCodes.NO_FILES;
+		}
+		ExitCodes exitCode = processor.startProcesses(cliArgParser.getNumberOfProcesses());
+		return ExitCodes.withMissingFiles(exitCode, processor.allFilesExist);
 	}
 
 	private File getVeraPdfStarterFile(VeraCliArgParser cliArgParser) {
@@ -155,6 +160,7 @@ public class MultiThreadProcessor {
 		List<File> toFilter = new ArrayList<>(pdfPaths.size());
 		pdfPaths.forEach(path -> toFilter.add(new File(path)));
 
+		this.allFilesExist = ApplicationUtils.doAllFilesExist(toFilter);
 		return ApplicationUtils.filterPdfFiles(toFilter, isRecurse, nonPdfExt);
 	}
 

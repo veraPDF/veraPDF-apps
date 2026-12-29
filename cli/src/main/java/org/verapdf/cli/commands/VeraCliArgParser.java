@@ -718,6 +718,32 @@ public class VeraCliArgParser {
 		return veraPDFParameters;
 	}
 
+	public void checkUnknownOptions(String[] args) {
+		int endOfOptionsIndex = Arrays.asList(args).indexOf("--");
+		int pathCountToCheck = getPdfPaths().size();
+		if (endOfOptionsIndex >= 0) {
+			VeraCliArgParser argsAfterEndOfOptions = new VeraCliArgParser();
+			JCommander jCommander = new JCommander(argsAfterEndOfOptions);
+			jCommander.setExpandAtSign(false);
+
+			String[] argsToParse = new String[args.length - endOfOptionsIndex];
+			argsToParse[0] = "--";
+			System.arraycopy(args, endOfOptionsIndex + 1, argsToParse, 1, argsToParse.length - 1);
+			jCommander.parse(argsToParse);
+			pathCountToCheck -= argsAfterEndOfOptions.getPdfPaths().size();
+		}
+		for (int i = 0; i < pathCountToCheck; i++) {
+			String pdfPath = getPdfPaths().get(i);
+			File input = new File(pdfPath);
+			boolean isPdfOrZip = FileUtils.hasExtNoCase(pdfPath, AppsConstants.PDF)
+					|| FileUtils.hasExtNoCase(pdfPath, AppsConstants.ZIP);
+			boolean isAcceptedInput = input.isDirectory() || (this.nonPdfExt && input.exists());
+			if (pdfPath.startsWith(FLAG_SEP) && !isPdfOrZip && !isAcceptedInput) {
+				throw new ParameterException("Unknown option: " + pdfPath);
+			}
+		}
+	}
+
 	public void checkParametersCompatibility() {
 		if (this.format != FormatOption.MRR && this.format != FormatOption.XML && this.policyFile != null
 		    && !this.policyFile.getAbsolutePath().isEmpty()) {
