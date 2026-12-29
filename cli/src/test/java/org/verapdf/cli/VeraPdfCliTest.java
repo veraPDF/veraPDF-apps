@@ -71,6 +71,40 @@ public class VeraPdfCliTest {
 		assertTrue(result.output, result.output.contains("doesn't exist."));
 	}
 
+	@Test
+	public void testArgumentFileAfterEndOfOptionsAllowsDashPrefixedMissingFileOperand() throws Exception {
+		File argumentFile = File.createTempFile("verapdf-cli-args", ".txt");
+		String missingPath = "-missing-" + System.nanoTime();
+		String pdfPath = new File(getClass().getResource("/veraPDFtest-pass-a.pdf").toURI()).getAbsolutePath();
+		Files.write(argumentFile.toPath(), Arrays.asList(missingPath, pdfPath), StandardCharsets.UTF_8);
+
+		try {
+			CliResult result = runCli("--off", "--nonpdfext", "--", "@" + argumentFile.getAbsolutePath());
+			assertEquals(CliConstants.ExitCodes.IO_EXCEPTION.value, result.exitCode);
+			assertTrue(result.output, result.output.contains(missingPath));
+			assertTrue(result.output, result.output.contains("doesn't exist."));
+		} finally {
+			Files.deleteIfExists(argumentFile.toPath());
+		}
+	}
+
+	@Test
+	public void testEndOfOptionsInsideArgumentFileAllowsDashPrefixedMissingFileOperand() throws Exception {
+		File argumentFile = File.createTempFile("verapdf-cli-args", ".txt");
+		String missingPath = "-missing-" + System.nanoTime();
+		String pdfPath = new File(getClass().getResource("/veraPDFtest-pass-a.pdf").toURI()).getAbsolutePath();
+		Files.write(argumentFile.toPath(), Arrays.asList("--", pdfPath, missingPath), StandardCharsets.UTF_8);
+
+		try {
+			CliResult result = runCli("--off", "--nonpdfext", "@" + argumentFile.getAbsolutePath());
+			assertEquals(CliConstants.ExitCodes.IO_EXCEPTION.value, result.exitCode);
+			assertTrue(result.output, result.output.contains(missingPath));
+			assertTrue(result.output, result.output.contains("doesn't exist."));
+		} finally {
+			Files.deleteIfExists(argumentFile.toPath());
+		}
+	}
+
 	private static CliResult runCli(String... args) throws Exception {
 		File javaBin = new File(new File(System.getProperty("java.home"), "bin"),
 				File.separatorChar == '\\' ? "java.exe" : "java");

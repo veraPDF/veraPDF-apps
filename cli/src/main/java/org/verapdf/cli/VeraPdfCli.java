@@ -23,11 +23,15 @@
  */
 package org.verapdf.cli;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
 import java.lang.management.MemoryUsage;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -88,8 +92,10 @@ public final class VeraPdfCli {
 		jCommander.setProgramName(CliConstants.APP_NAME);
 
 		try {
-			jCommander.parse(args);
-			cliArgParser.checkUnknownOptions(args);
+			String[] expandedArgs = expandArgumentFiles(args);
+			jCommander.setExpandAtSign(false);
+			jCommander.parse(expandedArgs);
+			cliArgParser.checkUnknownOptions(expandedArgs);
 		} catch (ParameterException e) {
 			System.err.println(e.getMessage());
 			displayHelpAndExit(cliArgParser, jCommander, ExitCodes.BAD_PARAMS);
@@ -220,6 +226,29 @@ public final class VeraPdfCli {
 				details.getVersion(), updater.getLatestVersion(details));
 		System.out.format("You can download the latest version from: %s.\n", //$NON-NLS-1$
 				Applications.UPDATE_URI); //$NON-NLS-1$
+	}
+
+	private static String[] expandArgumentFiles(String[] args) {
+		List<String> expandedArgs = new ArrayList<>();
+		for (String arg : args) {
+			if (!arg.startsWith("@")) {
+				expandedArgs.add(arg);
+				continue;
+			}
+
+			String filePath = arg.substring(1);
+			try (BufferedReader reader = Files.newBufferedReader(Paths.get(filePath), Charset.defaultCharset())) {
+				String line;
+				while ((line = reader.readLine()) != null) {
+					if (!line.isEmpty() && !line.trim().startsWith("#")) {
+						expandedArgs.add(line);
+					}
+				}
+			} catch (IOException e) {
+				throw new ParameterException("Could not read file" + filePath + ": " + e);
+			}
+		}
+		return expandedArgs.toArray(new String[0]);
 	}
 
 	private static boolean isProcess(final VeraCliArgParser parser) {

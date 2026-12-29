@@ -722,7 +722,15 @@ public class VeraCliArgParser {
 		int endOfOptionsIndex = Arrays.asList(args).indexOf("--");
 		int pathCountToCheck = getPdfPaths().size();
 		if (endOfOptionsIndex >= 0) {
-			pathCountToCheck -= args.length - endOfOptionsIndex - 1;
+			VeraCliArgParser argsAfterEndOfOptions = new VeraCliArgParser();
+			JCommander jCommander = new JCommander(argsAfterEndOfOptions);
+			jCommander.setExpandAtSign(false);
+
+			String[] argsToParse = new String[args.length - endOfOptionsIndex];
+			argsToParse[0] = "--";
+			System.arraycopy(args, endOfOptionsIndex + 1, argsToParse, 1, argsToParse.length - 1);
+			jCommander.parse(argsToParse);
+			pathCountToCheck -= argsAfterEndOfOptions.getPdfPaths().size();
 		}
 		for (int i = 0; i < pathCountToCheck; i++) {
 			String pdfPath = getPdfPaths().get(i);
